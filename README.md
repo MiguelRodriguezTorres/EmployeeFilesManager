@@ -1,4 +1,3 @@
-## 🌟 Project Title (H1)
 # Google Sheets Employee Files Manager
 
 ## 📝 Short Description / Tagline (Optional, but Recommended)
