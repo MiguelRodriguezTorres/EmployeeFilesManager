@@ -1,0 +1,190 @@
+// EmployeeFilesController
+// Created by Miguel Rodriguez on 11/24/2026
+
+class EmployeeFilesController {
+  // get employee names
+  static getEmployeeNames(cellRange) {
+    const employeeNames = [];
+
+    for (const cell of cellRange) {
+      employeeNames.push(EmployeeFilesController.parseName(cell[0]));
+    }
+
+    return employeeNames;
+  }
+
+  // parse and clean names in this format -> Firstname Lastname
+  static parseName(name) {
+    const formattedName = name.split(" ").map(word => {
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    }).join(" ");
+
+    return formattedName;
+  }
+
+  // get status by range instead of individual
+  static getStatusRange(rangeOfDates) {
+    const statusArray = [];
+
+    for (const date of rangeOfDates) {
+      statusArray.push(this.getStatus(date[0]))
+    }
+
+    return statusArray;
+  }
+
+  // is the year valid? - updated version of isDateValid for calendar year
+  static getStatus(dateOfLatestFile) {
+    const model = new EmployeeFilesModel();
+
+    if (!dateOfLatestFile) return "";
+    if (this.checkForUnknownSpecialDate(dateOfLatestFile) === SearchModel.specialStrings.unknown) return model.statusType.notExecuted;
+
+    const employeeFileInfo = this.getEmployeeFileInfo(dateOfLatestFile, model);
+
+    if (employeeFileInfo.status === model.statusType.error) {
+      console.error(`Invalid date provided`);
+
+      return employeeFileInfo.status;
+    }
+
+    return employeeFileInfo.status;
+  }
+
+  // get dates and check for uknown dates
+  static parseDates(rangeOfDates) {
+    const datesArray = [];
+
+    for (const date of rangeOfDates) {
+      datesArray.push(this.checkForUnknownSpecialDate(date[0]))
+    }
+
+    return datesArray;
+  }
+
+  // check for unknown file date noted by a date of 11/11/1111 - this date should always be available
+  static checkForUnknownSpecialDate(cellDate) {
+    const getCellDateString = cellDate => {
+      const checkDate = new Date(cellDate);
+      return checkDate.toLocaleDateString();
+    }
+
+    const unkownDateSpecial = new Date("11/11/1111");
+    const specialDateString = unkownDateSpecial.toLocaleDateString();
+    const cellDateString = getCellDateString(cellDate);
+
+    return cellDateString === specialDateString ? "Unknown" : cellDate;
+  }
+
+  // validate year and set status
+  static getEmployeeFileInfo(dateOfLastestFile, employeeFilesModel) {
+    const employeeFileInfo = new EmployeeFileInfoModel(dateOfLastestFile, employeeFilesModel.statusType);
+
+    const getStatus = () => {
+      if (employeeFileInfo.fileYear < employeeFilesModel.lastValidYear) return employeeFilesModel.statusType.inactive;
+      if (employeeFileInfo.fileYear >= employeeFilesModel.lastValidYear) return employeeFilesModel.statusType.active;
+
+      return employeeFilesModel.statusType.error;
+    }
+
+    employeeFileInfo.status = getStatus();
+
+    return employeeFileInfo;
+  }
+
+  // get total employee count based on type "All", "Active", "Inactive"
+  static getTotalEmployeeCount(type, cellRange) {
+    let count = 0;
+
+    switch (type) {
+      case StatusModel.countType.all:
+        for (const cell of cellRange) {
+          if (cell[0] === StatusModel.status.active || cell[0] === StatusModel.status.inactive) {
+            count++;
+          }
+        }
+        break;
+      case StatusModel.countType.active:
+        for (const cell of cellRange) {
+          if (cell[0] === StatusModel.status.active) {
+            count++;
+          }
+        }
+        break;
+      case StatusModel.countType.inactive:
+        for (const cell of cellRange) {
+          if (cell[0] === StatusModel.status.inactive) {
+            count++;
+          }
+        }
+        break;
+      default:
+        return "Invalid type.";
+    }
+
+    return count;
+  }
+
+  // get total count of employees
+  static getCount(cellRange) {
+    const getTotal = cellRange => {
+      let count = 0;
+
+      for (const cell of cellRange) {
+        if (cell[0] === StatusModel.status.active || cell[0] === StatusModel.status.inactive) {
+          count++;
+        }
+      }
+
+      return count;
+    }
+
+    return getTotal(cellRange)
+  }
+
+  // get total count of active employees
+  static getActiveCount(cellRange) {
+    let count = 0;
+
+    for (const cell of cellRange) {
+      if (cell[0] === StatusModel.status.active) {
+        count++;
+      }
+    }
+
+    return count;
+  }
+
+  // get total count of inactive employees
+  static getInactiveCount(cellRange) {
+    let count = 0;
+
+    for (const cell of cellRange) {
+      if (cell[0] === StatusModel.status.inactive) {
+        count++;
+      }
+    }
+
+    return count;
+  }
+
+  // search for an employee
+  static searchEmployee(searchString) {
+    if (searchString.length === 0) return ["Enter a name or date in the Search Employees cell."];
+
+    const searchController = new SearchController();
+
+    if (!searchController.model.allEmployees) {
+      console.error("'Form Input' is missing from the workbook.");
+      return [StatusModel.sheetStatus.error];
+    }
+
+    const results = searchController.search(searchString);
+
+    if (results.length === 0) {
+      results.push("No employee found that matches your search.");
+    }
+
+    return results;
+  }
+}

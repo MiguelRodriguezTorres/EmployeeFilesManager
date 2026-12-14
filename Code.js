@@ -1,0 +1,119 @@
+/**
+ * Main setup function to intialize and allow your project to be executed in Google Sheets.
+ * Use this function to allow permissions for you project.
+ */
+function mainSetup() {
+  Logger.log("Authorizing...");
+}
+
+/**
+ * Returns the parsed employee names from a range.
+ * @param {cellRange} input the range of names to parse.
+ * @return {array} array of parsed names.
+ */
+function getEmployeeNames(cellRange) {
+  const employeeNames = EmployeeFilesController.getEmployeeNames(cellRange);
+  console.log(`Employee Names: ${employeeNames}`);
+  return employeeNames;
+}
+
+/**
+ * Returns the parsed date range - check for uknown date string "11/11/1111"
+ * @param {cellRange} input the range of dates
+ * @return {array} array of dates after parse
+ */
+function getDates(cellRange) {
+  const dates = EmployeeFilesController.parseDates(cellRange);
+  return dates;
+}
+
+/**
+ * Returns the employee file status based on the date provided and the seven year records requirement from today's date - Created by Miguel Rodriguez on 11/24/2026.
+ * @param {date} input the date of the latest file.
+ * @return {string} The status of the employee ("Active" or "Not Active").
+ * @customfunction
+ */
+function getEmployeeFileStatus(dateOfLastestFile) {
+  const status = EmployeeFilesController.getStatus(dateOfLastestFile);
+  return status;
+}
+
+/**
+ * Returns the employee file status in a range of cells utilizing "getStatus".
+ * @param {cellRange} input the range of cells for the dates.
+ * @return {array} array of employee file statuses
+ * @customfunction
+ */
+function getEmployeeFileStatusRange(cellRange) {
+  const statuses = EmployeeFilesController.getStatusRange(cellRange);
+  return statuses;
+}
+
+/**
+ * Returns the total number of employees in a range based on active and inactive employees.
+ * @param {type} Type of count "All", "Active", "Inactive"
+ * @param {cellRange} Range of cells to calculate from.
+ * @return {int} the number of total employees or an invalid type error.
+ */
+function getTotalEmployeeCount(type, cellRange) {
+  const employeeCount = EmployeeFilesController.getTotalEmployeeCount(type, cellRange);
+  return employeeCount;
+}
+
+/**
+ * Searches for employees based on the given value.
+ * @param {searchValue} search value as string.
+ * @return {array} The results from the search.
+ * @customfunction
+ */
+function searchForEmployee(searchValue) {
+  const searchResults = EmployeeFilesController.searchEmployee(searchValue);
+  return searchResults;
+}
+
+/**
+ * Gets total number of search results.
+ * @param {cellRange} range of results.
+ * @return {int} total number or results found.
+ * @customfunction
+ */
+function getResultsTotal(cellRange = "J2:J") {
+  const totalResults = SearchController.getResultsTotal(cellRange);
+  Logger.log(totalResults);
+  return totalResults;
+}
+
+/**
+ * Debug - get the value type of the cell - Created by Miguel Rodriguez on 11/24/2026
+ * @param {cellValue} value of a cell
+ * @return {string} value type
+ * @customfunction
+ */
+function getCellValueType(cell) {
+  return typeof(cell);
+}
+
+function debugGetEmployeeNames() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Form Input");
+  const cellRange = sheet.getRange("B2:B");
+  const results = EmployeeFilesController.getEmployeeNames(cellRange);
+
+  console.log(results);
+}
+
+function debugSearch(searchValue = "test") {
+  const results = EmployeeFilesController.searchEmployee(searchValue);
+  console.log(`RESULTS: ${results}`);
+  return results;
+}
+
+function debug(cell) {
+  // const sheet = SpreadsheetApp.getActiveSheet().getSheetByName("Form Input");
+  console.log(typeof(cell));
+
+  const dateUnkown = new Date("11/11/1111");
+  const cellDateString = cell.toLocaleDateString();
+  const dateUknownString = dateUnkown.toLocaleDateString();
+
+  return cellDateString === dateUknownString ? "Uknown" : cellDateString;
+}
