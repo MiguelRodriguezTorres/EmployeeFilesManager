@@ -94,17 +94,22 @@ class EmployeeFilesController {
 
   // get total employee count based on type "All", "Active", "Inactive"
   static getTotalEmployeeCount(type, cellRange) {
+    let title = "";
     let count = 0;
 
     switch (type) {
       case StatusModel.countType.all:
+        title = StatusModel.countType.allTitle;
+
         for (const cell of cellRange) {
-          if (cell[0] === StatusModel.status.active || cell[0] === StatusModel.status.inactive) {
+          if (cell[0] || cell[0].length !== 0) {
             count++;
           }
         }
         break;
       case StatusModel.countType.active:
+        title = StatusModel.countType.activeTitle;
+
         for (const cell of cellRange) {
           if (cell[0] === StatusModel.status.active) {
             count++;
@@ -112,6 +117,8 @@ class EmployeeFilesController {
         }
         break;
       case StatusModel.countType.inactive:
+        title = StatusModel.countType.inactiveTitle;
+
         for (const cell of cellRange) {
           if (cell[0] === StatusModel.status.inactive) {
             count++;
@@ -122,7 +129,7 @@ class EmployeeFilesController {
         return "Invalid type.";
     }
 
-    return count;
+    return `${title}: ${count}`;
   }
 
   // get total count of employees
