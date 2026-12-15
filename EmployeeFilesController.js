@@ -97,7 +97,14 @@ class EmployeeFilesController {
     let title = "";
     let count = 0;
 
-    switch (type) {
+    // debug
+    console.log(`Type: ${type.toLowerCase()}`);
+
+    if (type.toLowerCase() === StatusModel.countType.unknown) {
+      console.log(`${type.toLowerCase()} === ${StatusModel.countType.unknown}`);
+    }
+
+    switch (type.toLowerCase()) {
       case StatusModel.countType.all:
         title = StatusModel.countType.allTitle;
 
@@ -121,6 +128,16 @@ class EmployeeFilesController {
 
         for (const cell of cellRange) {
           if (cell[0] === StatusModel.status.inactive) {
+            count++;
+          }
+        }
+        break;
+      case StatusModel.countType.unknown:
+        const status = "Not Executed";
+        title = StatusModel.countType.unknownTitle;
+
+        for (const cell of cellRange) {
+          if (cell[0] === status) {
             count++;
           }
         }
