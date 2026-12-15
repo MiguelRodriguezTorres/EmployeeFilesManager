@@ -50,6 +50,17 @@ function getEmployeeFileStatusRange(cellRange) {
 }
 
 /**
+ * Returns links to edit the source data.
+ * @param {cellRange} the data range.
+ * @return {array} An array of HYPERLINKs
+ * @customfunction
+ */
+function getEditLinks(cellRange) {
+  const editLinks = EmployeeFilesController.getSourceEditLinks(cellRange);
+  return editLinks;
+}
+
+/**
  * Returns the total number of employees in a range based on active and inactive employees.
  * @param {type} Type of count "All", "Active", "Inactive"
  * @param {cellRange} Range of cells to calculate from.

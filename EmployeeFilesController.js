@@ -211,4 +211,29 @@ class EmployeeFilesController {
 
     return results;
   }
+
+  // link back to original source data
+  static getSourceEditLinks(cellRange) {
+    const links = [];
+    let cellCount = 2;
+
+    for (const cell of cellRange) {
+      if (cell[0] || cell[0].length !== 0) {
+        const url = `https://docs.google.com/spreadsheets/d/1yOpC3Jp9lXe3I5JqTkKGvs-seCyRWwU2859xMggRPOA/edit?gid=703990386#gid=703990386&range=A${cellCount}`;
+        // const richText = SpreadsheetApp.newRichTextValue()
+        //   .setText("Edit")
+        //   .setLinkUrl(url)
+        //   .build();
+        
+        // links.push(richText);
+        // cellCount++;
+        links.push(`=HYPERLINK("${url}", "Edit")`);
+        cellCount++;
+      }
+    }
+
+    console.log(links);
+
+    return links;
+  }
 }
