@@ -31,6 +31,9 @@ StatusModel.sheetStatus = {
 
 StatusModel.countType = {
   all: "All",
+  allTitle: "Total Employee Files",
   active: "Active",
-  inactive: "Inactive"
+  activeTitle: "Active Employees",
+  inactive: "Inactive",
+  inactiveTitle: "Inactive Employees"
 };
