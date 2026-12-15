@@ -30,10 +30,12 @@ StatusModel.sheetStatus = {
 };
 
 StatusModel.countType = {
-  all: "All",
+  all: "all",
   allTitle: "Total Employee Files",
-  active: "Active",
+  active: "active",
   activeTitle: "Active Employees",
-  inactive: "Inactive",
-  inactiveTitle: "Inactive Employees"
+  inactive: "inactive",
+  inactiveTitle: "Inactive Employees",
+  unknown: "unknown",
+  unknownTitle: "Unknown"
 };
