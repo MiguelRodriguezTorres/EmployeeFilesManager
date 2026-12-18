@@ -96,15 +96,48 @@ function getResultsTotal(cellRange = "J2:J") {
 
 /**
  * Copies data from a source sheet to target sheet - !!WILL CLEAR ALL DATA IN TARGET SHEET!!
- * @param {sourceSheetName} name of the source sheet
- * @param {targetSheetName} name of the target sheet
+ * @param {sourceSheetName} name of the source sheet.
+ * @param {targetSheetName} name of the target sheet.
  * @customfunction
  */
 function syncEmployeeData(sourceSheetName = "Form Input", targetSheetName = "Test Sheet") {
   try {
-    EmployeeFilesController.syncData(sourceSheetName, targetSheetName);
+    EmployeeFilesController.syncDataFromSource(sourceSheetName, targetSheetName);
   } catch (error) {
     console.error(`An error occurred while syncing data from ${sourceSheetName} to ${targetSheetName}: ${error.message}`);
+  }
+}
+
+/**
+ * Copies data from a sheet to update the source sheet - !!WILL CLEAR THE SOURCE SHEET - IMPLEMENT CAUTIOUSLY!!
+ * @param {sourceSheetName} name of the source sheet.
+ * @param {targetSheetName} name of the original source data sheet.
+ * @customfunction
+ */
+function syncToSource(sourceSheetName = "Test Sheet", targetSheetName = "Form Input Test") {
+  try {
+    EmployeeFilesController.syncDataToSource(sourceSheetName, targetSheetName);
+  } catch (error) {
+    console.error(`An error occurred while syncing data from ${sourceSheetName} to ${targetSheetName}: ${error.message}`);
+  }
+}
+
+/**
+ * This is a simple trigger that runs automatically whenever an edit is made.
+ * @param {GoogleAppsScript.Events.SheetsOnEdit} e The event object containing details about the edit.
+ */
+function onEdit(e) {
+  const sheet = e.source.getActiveSheet();
+  // const range = e.range;
+  const editedSheetName = sheet.getName();
+  const targetSheetName = "Form Input Test";
+
+  if (editedSheetName === StatusModel.sheetNames.debug) {
+    try {
+      EmployeeFilesController.syncDataToSource(StatusModel.sheetNames.debug, targetSheetName);
+    } catch (error) {
+      console.error(`An error occurred while syncing data from '${StatusModel.sheetNames.debug}' to '${targetSheetName}'`);
+    }
   }
 }
 

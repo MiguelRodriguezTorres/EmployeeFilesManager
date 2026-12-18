@@ -8,6 +8,7 @@ class SearchController {
   }
 
   // search everything
+  /** @todo: do not show duplicate results */
   search(searchString) {
     let results = [];
 
