@@ -95,6 +95,20 @@ function getResultsTotal(cellRange = "J2:J") {
 }
 
 /**
+ * Copies data from a source sheet to target sheet - !!WILL CLEAR ALL DATA IN TARGET SHEET!!
+ * @param {sourceSheetName} name of the source sheet
+ * @param {targetSheetName} name of the target sheet
+ * @customfunction
+ */
+function syncEmployeeData(sourceSheetName = "Form Input", targetSheetName = "Test Sheet") {
+  try {
+    EmployeeFilesController.syncData(sourceSheetName, targetSheetName);
+  } catch (error) {
+    console.error(`An error occurred while syncing data from ${sourceSheetName} to ${targetSheetName}: ${error.message}`);
+  }
+}
+
+/**
  * Debug - get the value type of the cell - Created by Miguel Rodriguez on 11/24/2026
  * @param {cellValue} value of a cell
  * @return {string} value type

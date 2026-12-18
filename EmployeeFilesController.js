@@ -236,4 +236,46 @@ class EmployeeFilesController {
 
     return links;
   }
+
+  // copies data from one sheet to a new sheet
+  static syncData(sourceSheetName, targetSheetName) {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sourceSheet = ss.getSheetByName(sourceSheetName);
+    const targetSheet = ss.getSheetByName(targetSheetName);
+
+    if (!sourceSheetName) {
+      throw new Error(`${sourceSheetName} sheet was not found!`);
+    } else if (!targetSheetName) {
+      throw new Error(`${targetSheetName} sheet was not found!`);
+    }
+
+    // const sourceRange = sourceSheet.getDataRange();
+    // const data = sourceRange.getValues();
+    const sourceRange = sourceSheet.getRange("B:D");
+    const data = sourceRange.getValues();
+
+    // console.log(data); // debug
+
+    const updateData = employeeInfo => {
+      employeeInfo[0] = this.parseName(employeeInfo[0]);
+      employeeInfo[1] = this.parseName(employeeInfo[1]);
+      employeeInfo.push(this.getStatus(employeeInfo[2]));
+      return employeeInfo;
+    }
+
+    for (let x = 0; x < data.length; x++) {
+      if (x === 0) {
+        data[x].push("Employee Status");
+      } else {
+        data[x] = updateData(data[x]);
+      }
+    }
+
+    targetSheet.clearContents();
+
+    const targetRange = targetSheet.getRange(1, 1, data.length, data[0].length);
+    targetRange.setValues(data);
+
+    Logger.log(`Data synchronized successfully from ${sourceSheetName} to ${targetSheetName}.`);
+  }
 }
