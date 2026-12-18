@@ -46,7 +46,8 @@ class DataModel {
         }
 
         let data = [];
-        let rangeToUpdate;
+        let rangeToClear;
+        let targetRange;
 
         if (this.sourceSheetName === StatusModel.sheetNames.formInput) {
             // for syncing from data source
@@ -70,18 +71,21 @@ class DataModel {
                 }
             }
 
-            rangeToUpdate = this.targetSheet.getRange("A:D");
+            rangeToClear = targetSheet.getRange("A:D");
+            targetRange = targetSheet.getRange(1, 1, data.length, data[0].length);
         } else if (this.targetSheetName === StatusModel.sheetNames.formInput) {
             // for syncing to data source
             data = this.sourceSheet.data;
-            rangeToUpdate = this.targetSheet.getRange("B2:D");
+            rangeToClear = targetSheet.getRange("B2:D");
+            targetRange = targetSheet.getRange(2, 2, data.length, data[0].length);
         }
 
         sheetInfo = {
             name: this.targetSheetName,
             sheet: targetSheet,
-            newData: data, // new data to be written to target sheet
-            range: rangeToUpdate
+            data: data, // new data to be written to target sheet
+            clearRange: rangeToClear,
+            targetRange: targetRange
         };
 
         return sheetInfo;
