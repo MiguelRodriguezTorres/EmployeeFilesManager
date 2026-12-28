@@ -13,11 +13,36 @@ class DataController {
 
     // copies data from the source data sheet to the target sheet
     syncData() {
-        if (targetSheetName === StatusModel.sheetNames.formInput) {
+        if (this.model.targetSheet.name === StatusModel.sheetNames.formInput) {
             throw new Error(`You cannot use this method to sync data to the source sheet: ${StatusModel.sheetNames.formInput}`);
         }
 
+        console.log("Syncing data...");
+
         this.model.targetSheet.clearRange.clearContent();
         this.model.targetSheet.targetRange.setValues(this.model.targetSheet.data);
+
+        if (this.model.targetSheet.name === StatusModel.sheetNames.debugSource) { // change to this.model.sheetNames.formInput
+            try {
+                this.updateTimestamps();
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+    }
+
+    // update timestamp with new data values
+    updateTimestamps() {
+        const ss = SpreadsheetApp.getActiveSpreadsheet();
+        const dataSourceSheet = ss.getSheetByName(this.model.targetSheet.name);
+
+        if (!dataSourceSheet) {
+            throw new Error(`Data source sheet was not found!`);
+        }
+
+        const timestampRange = dataSourceSheet.getRange("A2:D");
+        const data = timestampRange.getValues();
+
+        console.log(data);
     }
 }

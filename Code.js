@@ -122,23 +122,41 @@ function syncToSource(sourceSheetName = "Test Sheet", targetSheetName = "Form In
   }
 }
 
+function debugSyncToSource(sourceSheetName = "Test Sheet", targetSheetName = "Form Input Test") {
+    const dataController = new DataController(sourceSheetName, targetSheetName);
+    dataController.syncData();
+}
+
+function debugSyncFromSource(sourceSheetName = StatusModel.sheetNames.debugSource, targetSheetName = StatusModel.sheetNames.debug) {
+    const dataController = new DataController(sourceSheetName, targetSheetName);
+    dataController.syncData();
+}
+
 /**
  * This is a simple trigger that runs automatically whenever an edit is made.
  * @param {GoogleAppsScript.Events.SheetsOnEdit} e The event object containing details about the edit.
  */
 function onEdit(e) {
-  const sheet = e.source.getActiveSheet();
-  // const range = e.range;
-  const editedSheetName = sheet.getName();
-  const targetSheetName = "Form Input Test";
+    const sheet = e.source.getActiveSheet();
+    // const range = e.range;
+    const editedSheetName = sheet.getName();
 
-  if (editedSheetName === StatusModel.sheetNames.debug) {
-    try {
-      EmployeeFilesController.syncDataToSource(StatusModel.sheetNames.debug, targetSheetName);
-    } catch (error) {
-      console.error(`An error occurred while syncing data from '${StatusModel.sheetNames.debug}' to '${targetSheetName}'`);
+    if (editedSheetName === StatusModel.sheetNames.debug) {
+        try {
+            // EmployeeFilesController.syncDataToSource(StatusModel.sheetNames.debug, targetSheetName);
+            const targetSheetName = StatusModel.sheetNames.debugSource;
+            const dataController = new DataController(editedSheetName, targetSheetName);
+            
+            dataController.syncData();
+        } catch (error) {
+            console.error(`An error occurred while syncing data from '${StatusModel.sheetNames.debug}' to '${targetSheetName}'`);
+        }
+    } else if (editedSheetName === StatusModel.sheetNames.debugSource) {
+        const targetSheetName = StatusModel.sheetNames.debug;
+        const dataController = new DataController(editedSheetName, targetSheetName);
+
+        dataController.syncData();
     }
-  }
 }
 
 /**

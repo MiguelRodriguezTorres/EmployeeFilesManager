@@ -28,8 +28,8 @@ class DataModel {
             data = sourceRange.getValues();
         }
 
-        sheetInfo = {
-            name: this.sourceSheet,
+        const sheetInfo = {
+            name: this.sourceSheetName,
             sheet: sourceSheet,
             data: data
         };
@@ -37,6 +37,7 @@ class DataModel {
         return sheetInfo;
     }
 
+    /** @todo: Fix this */
     get targetSheet() {
         const ss = SpreadsheetApp.getActiveSpreadsheet();
         const targetSheet = ss.getSheetByName(this.targetSheetName);
@@ -48,8 +49,19 @@ class DataModel {
         let data = [];
         let rangeToClear;
         let targetRange;
+            
+        if (this.targetSheetName === StatusModel.sheetNames.debugSource || this.targetSheetName === StatusModel.sheetNames.formInput) {
+            // debug
+            console.log(`Target Sheet Name is "${this.targetSheetName}"`);
 
-        if (this.sourceSheetName === StatusModel.sheetNames.formInput) {
+            // for syncing to data source
+            data = this.sourceSheet.data;
+            rangeToClear = targetSheet.getRange("B2:D");
+            targetRange = targetSheet.getRange(2, 2, data.length, data[0].length);
+        } else {
+            // debug
+            console.log(`Target Sheet Name is ${this.targetSheetName}`);
+
             // for syncing from data source
             data = this.sourceSheet.data;
 
@@ -73,14 +85,9 @@ class DataModel {
 
             rangeToClear = targetSheet.getRange("A:D");
             targetRange = targetSheet.getRange(1, 1, data.length, data[0].length);
-        } else if (this.targetSheetName === StatusModel.sheetNames.formInput) {
-            // for syncing to data source
-            data = this.sourceSheet.data;
-            rangeToClear = targetSheet.getRange("B2:D");
-            targetRange = targetSheet.getRange(2, 2, data.length, data[0].length);
         }
 
-        sheetInfo = {
+        const sheetInfo = {
             name: this.targetSheetName,
             sheet: targetSheet,
             data: data, // new data to be written to target sheet
