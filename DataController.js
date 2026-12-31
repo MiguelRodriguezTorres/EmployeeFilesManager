@@ -17,32 +17,47 @@ class DataController {
             throw new Error(`You cannot use this method to sync data to the source sheet: ${StatusModel.sheetNames.formInput}`);
         }
 
-        console.log("Syncing data...");
+        try {
+            console.log("Syncing data...");
+            console.log(`Source sheet: ${this.model.sourceSheet.name}`);
+            console.log(`Target sheet: ${this.model.targetSheet.name}`);
 
-        this.model.targetSheet.clearRange.clearContent();
-        this.model.targetSheet.targetRange.setValues(this.model.targetSheet.data);
+            this.model.targetSheet.clearRange.clearContent();
+            this.model.targetSheet.targetRange.setValues(this.model.targetSheet.data);
 
-        if (this.model.targetSheet.name === StatusModel.sheetNames.debugSource) { // change to this.model.sheetNames.formInput
-            try {
+            if (this.model.targetSheet.name === StatusModel.sheetNames.formInput || this.model.targetSheet.name === StatusModel.sheetNames.debugSource) {
                 this.updateTimestamps();
-            } catch (error) {
-                console.error(error.message);
             }
+        } catch (error) {
+            console.error(`Could not sync data: ${error.message}`);
         }
     }
 
-    // update timestamp with new data values
+    // update timestamps on source
     updateTimestamps() {
-        const ss = SpreadsheetApp.getActiveSpreadsheet();
-        const dataSourceSheet = ss.getSheetByName(this.model.targetSheet.name);
+        const timestamps = this.model.sourceTimestamps.timestamps;
+        const data = [];
 
-        if (!dataSourceSheet) {
-            throw new Error(`Data source sheet was not found!`);
+        for (const sheetData of this.model.targetSheet.data) {
+            let validData = false;
+
+            for (let x = 0; x < sheetData.length; x++) {
+                if (sheetData[x] !== "") {
+                    validData = true;
+                    break;
+                }
+            }
+
+            if (validData) data.push(sheetData);
         }
 
-        const timestampRange = dataSourceSheet.getRange("A2:D");
-        const data = timestampRange.getValues();
+        while (timestamps.length < data.length) {
+            timestamps.push([new Date()]);
+        }
 
-        console.log(data);
+        const targetRange = this.model.sourceTimestamps.sheet.getRange(2, 1, timestamps.length, timestamps[0].length);
+
+        this.model.sourceTimestamps.sourceRange.clearContent();
+        targetRange.setValues(timestamps);
     }
 }

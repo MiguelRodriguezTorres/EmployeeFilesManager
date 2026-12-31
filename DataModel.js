@@ -8,6 +8,35 @@ class DataModel {
         this.targetSheetName = targetSheetName;
     }
 
+    get sourceTimestamps() {
+        const ss = SpreadsheetApp.getActiveSpreadsheet();
+        const sourceSheet = ss.getSheetByName(StatusModel.sheetNames.debugSource); // change to formInput
+
+        if (!sourceSheet) {
+            throw new Error(`Source sheet ${StatusModel.sheetNames.debugSource} not found.`);
+        }
+
+        const timestamps = [];
+        const sourceRange = sourceSheet.getRange("A2:A");
+        const sourceData = sourceRange.getValues();
+
+        for (const data of sourceData) {
+            if (data[0] !== "") timestamps.push([data[0]]);
+        }
+
+        for (const timestamp of timestamps) {
+            console.log(timestamp);
+        }
+
+        const timestampObj = {
+            sheet: sourceSheet,
+            timestamps: timestamps,
+            sourceRange: sourceRange
+        }
+
+        return timestampObj;
+    }
+
     get sourceSheet() {
         const ss = SpreadsheetApp.getActiveSpreadsheet();
         const sourceSheet = ss.getSheetByName(this.sourceSheetName);
@@ -18,7 +47,16 @@ class DataModel {
 
         let data = [];
 
-        if (this.sourceSheetName === StatusModel.sheetNames.formInput) {
+        const checkSourceSheetName = () => {
+            if (this.sourceSheetName === StatusModel.sheetNames.formInput) return true;
+            if (this.sourceSheetName === StatusModel.sheetNames.debugSource) return true;
+
+            return false;
+        }
+
+        const isTrueSource = checkSourceSheetName();
+
+        if (isTrueSource) {
             // for syncing from data source
             const sourceRange = sourceSheet.getRange("B:D");
             data = sourceRange.getValues();
@@ -49,19 +87,64 @@ class DataModel {
         let data = [];
         let rangeToClear;
         let targetRange;
-            
-        if (this.targetSheetName === StatusModel.sheetNames.debugSource || this.targetSheetName === StatusModel.sheetNames.formInput) {
-            // debug
-            console.log(`Target Sheet Name is "${this.targetSheetName}"`);
 
+        const checkTargetSheetName = () => {
+            if (this.targetSheetName === StatusModel.sheetNames.debugSource) return true;
+            if (this.targetSheetName === StatusModel.sheetNames.formInput) return true;
+
+            return false;
+        }
+
+        const isTargetSource = checkTargetSheetName();
+            
+        if (isTargetSource) {
             // for syncing to data source
-            data = this.sourceSheet.data;
+            const sourceSheetData = this.sourceSheet.data;
+            // const timestamps = targetSheet.getRange("A2:A").getValues();
+            // rangeToClear = targetSheet.getRange("A2:D");
             rangeToClear = targetSheet.getRange("B2:D");
+
+            // for (let x = 0; x < timestamps.length; x++) {
+            //     const checkDataValues = (sourceSheetDataIndex) => {
+            //         for (const sourceData of sourceSheetDataIndex) {
+            //             if (sourceData.length === 0) return false;
+            //         }
+
+            //         return true;
+            //     }
+
+            //     const timestampExists = timestamps[x][0].length === 0 ? false : true;
+            //     const sourceIndexHasData = checkDataValues(sourceSheetData[x]);
+
+            //     if (timestampExists && sourceIndexHasData) {
+            //         data.push([timestamps[x][0]]);
+            //     } else if (sourceIndexHasData && !timestampExists) {
+            //         // const date = new Date();
+            //         data.push([new Date()]);
+            //     }
+
+            //     for (const sourceData of sourceSheetData[x]) {
+            //         if (sourceIndexHasData) data[x].push(sourceData === StatusModel.countType.unknownTitle ? new Date("11/11/1111") : sourceData);
+            //     }
+            // }
+
+            for (let x = 0; x < sourceSheetData.length; x++) {
+                const pushData = [];
+
+                for (const sourceData of sourceSheetData[x]) {
+                    pushData.push(sourceData === StatusModel.countType.unknownTitle ? new Date("11/11/1111") : sourceData);
+                }
+
+                data.push(pushData);
+            }
+
+            // for (const dat of data) {
+            //     console.log(dat);
+            // }
+
+            // targetRange = targetSheet.getRange(2, 1, data.length, data[0].length);
             targetRange = targetSheet.getRange(2, 2, data.length, data[0].length);
         } else {
-            // debug
-            console.log(`Target Sheet Name is ${this.targetSheetName}`);
-
             // for syncing from data source
             data = this.sourceSheet.data;
 
@@ -70,20 +153,23 @@ class DataModel {
                 data[0] = EmployeeFilesController.parseName(data[0]);
                 data[1] = EmployeeFilesController.parseName(data[1]);
                 data[2] = EmployeeFilesController.checkForUnknownSpecialDate(data[2]);
-                data.push(EmployeeFilesController.getStatus(data[2]));
+                // data.push(EmployeeFilesController.getStatus(data[2]));
 
                 return data;
             }
 
+            // for (let x = 0; x < data.length; x++) {
+            //     if (x === 0) {
+            //         data[x].push("Employee Status"); // header
+            //     } else {
+            //         data[x] = parseData(data[x]);
+            //     }
+            // }
             for (let x = 0; x < data.length; x++) {
-                if (x === 0) {
-                    data[x].push("Employee Status"); // header
-                } else {
-                    data[x] = parseData(data[x]);
-                }
+                data[x] = parseData(data[x]);
             }
 
-            rangeToClear = targetSheet.getRange("A:D");
+            rangeToClear = targetSheet.getRange("A:C");
             targetRange = targetSheet.getRange(1, 1, data.length, data[0].length);
         }
 
