@@ -128,7 +128,7 @@ function debugSyncToSource(sourceSheetName = "Test Sheet", targetSheetName = "Fo
     // dataController.updateStatus();
 }
 
-function debugSyncFromSource(sourceSheetName = StatusModel.sheetNames.debugSource, targetSheetName = StatusModel.sheetNames.debug) {
+function debugSyncFromSource(sourceSheetName = StatusModel.sheetNames.debugSource, targetSheetName = StatusModel.sheetNames.testSheet) {
     const dataController = new DataController(sourceSheetName, targetSheetName);
     dataController.syncData();
 }
@@ -141,20 +141,19 @@ function onEdit(e) {
     const sheet = e.source.getActiveSheet();
     const editedSheetName = sheet.getName();
 
-    if (editedSheetName === StatusModel.sheetNames.debug) {
+    if (editedSheetName === StatusModel.sheetNames.testSheet) {
         try {
-            // EmployeeFilesController.syncDataToSource(StatusModel.sheetNames.debug, targetSheetName);
             const targetSheetName = StatusModel.sheetNames.debugSource;
             const dataController = new DataController(editedSheetName, targetSheetName);
             
             dataController.syncData();
-            // dataController.updateStatus();
+            dataController.updateStatuses();
         } catch (error) {
-            console.error(`An error occurred while syncing data from '${StatusModel.sheetNames.debug}' to '${targetSheetName}'`);
+            console.error(`An error occurred while syncing data from '${StatusModel.sheetNames.testSheet}' to '${targetSheetName}'`);
         }
     } else if (editedSheetName === StatusModel.sheetNames.debugSource) {
         try  {
-            const targetSheetName = StatusModel.sheetNames.debug;
+            const targetSheetName = StatusModel.sheetNames.testSheet;
             const dataController = new DataController(editedSheetName, targetSheetName);
 
             dataController.syncData();

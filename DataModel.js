@@ -24,10 +24,6 @@ class DataModel {
             if (data[0] !== "") timestamps.push([data[0]]);
         }
 
-        for (const timestamp of timestamps) {
-            console.log(timestamp);
-        }
-
         const timestampObj = {
             sheet: sourceSheet,
             timestamps: timestamps,
@@ -182,5 +178,38 @@ class DataModel {
         };
 
         return sheetInfo;
+    }
+
+    get statuses() {
+        const ss = SpreadsheetApp.getActiveSpreadsheet();
+        const targetSheet = ss.getSheetByName(StatusModel.sheetNames.testSheet); // change to formInput
+
+        if (!targetSheet) {
+            throw new Error(`Source sheet ${StatusModel.sheetNames.testSheet} not found.`);
+        }
+
+        const targetRange = targetSheet.getRange("D:D");
+        const sourceData = targetSheet.getRange("C2:C").getValues();
+        const data = [];
+        const statuses = [];
+
+        for (const dat of sourceData) {
+            if (dat[0] !== "") data.push([dat[0]]);
+        }
+
+        // header
+        statuses.push(["Employee Status"]);
+
+        for (const dat of data) {
+            statuses.push([EmployeeFilesController.getStatus(dat[0])]);
+        }
+
+        const statusObj = {
+            sheet: targetSheet,
+            data: statuses,
+            targetRange: targetRange
+        };
+
+        return statusObj;
     }
 }

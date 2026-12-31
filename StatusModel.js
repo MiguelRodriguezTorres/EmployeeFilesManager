@@ -50,6 +50,6 @@ StatusModel.sheetNames = {
   cabFive: "Maz-Q",
   cabSix: "R",
   cabSeven: "S-Z",
-  debug: "Test Sheet", // for test and debug
+  testSheet: "Test Sheet", // for test and debug
   debugSource: "Form Input Test" // for test and debug source
 }

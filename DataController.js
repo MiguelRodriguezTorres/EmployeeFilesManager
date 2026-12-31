@@ -18,14 +18,10 @@ class DataController {
         }
 
         try {
-            console.log("Syncing data...");
-            console.log(`Source sheet: ${this.model.sourceSheet.name}`);
-            console.log(`Target sheet: ${this.model.targetSheet.name}`);
-
             this.model.targetSheet.clearRange.clearContent();
             this.model.targetSheet.targetRange.setValues(this.model.targetSheet.data);
 
-            if (this.model.targetSheet.name === StatusModel.sheetNames.formInput || this.model.targetSheet.name === StatusModel.sheetNames.debugSource) {
+            if (this.model.targetSheet.name === StatusModel.sheetNames.debugSource) {
                 this.updateTimestamps();
             }
         } catch (error) {
@@ -59,5 +55,14 @@ class DataController {
 
         this.model.sourceTimestamps.sourceRange.clearContent();
         targetRange.setValues(timestamps);
+    }
+    
+    // update statuses on target
+    updateStatuses() {
+        const statuses = this.model.statuses.data;
+        const targetRange = this.model.statuses.sheet.getRange(1, 4, statuses.length, statuses[0].length);
+
+        this.model.statuses.targetRange.clearContent();
+        targetRange.setValues(statuses);
     }
 }
