@@ -39,3 +39,17 @@ StatusModel.countType = {
   unknown: "unknown",
   unknownTitle: "Unknown"
 };
+
+StatusModel.sheetNames = {
+  formInput: "Form Input",
+  allEmployees: "All Employees",
+  cabOne: "A-B",
+  cabTwo: "C-F",
+  cabThree: "G-H",
+  cabFour: "I-Mat",
+  cabFive: "Maz-Q",
+  cabSix: "R",
+  cabSeven: "S-Z",
+  testSheet: "Test Sheet", // for test and debug
+  debugSource: "Form Input Test" // for test and debug source
+}

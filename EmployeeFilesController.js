@@ -211,4 +211,102 @@ class EmployeeFilesController {
 
     return results;
   }
+
+  // link back to original source data
+  static getSourceEditLinks(cellRange) {
+    const links = [];
+    let cellCount = 2;
+
+    for (const cell of cellRange) {
+      if (cell[0] || cell[0].length !== 0) {
+        const url = `https://docs.google.com/spreadsheets/d/1yOpC3Jp9lXe3I5JqTkKGvs-seCyRWwU2859xMggRPOA/edit?gid=703990386#gid=703990386&range=A${cellCount}`;
+        // const richText = SpreadsheetApp.newRichTextValue()
+        //   .setText("Edit")
+        //   .setLinkUrl(url)
+        //   .build();
+        
+        // links.push(richText);
+        // cellCount++;
+        links.push(`=HYPERLINK("${url}", "Edit")`);
+        cellCount++;
+      }
+    }
+
+    console.log(links);
+
+    return links;
+  }
+
+  // copies data from one sheet to a target sheet
+  static syncDataFromSource(sourceSheetName, targetSheetName) {
+    if (targetSheetName === StatusModel.sheetNames.formInput) {
+      throw new Error(`You cannot use this method to sync data to the source sheet: ${StatusModel.sheetNames.formInput}`);
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sourceSheet = ss.getSheetByName(sourceSheetName);
+    const targetSheet = ss.getSheetByName(targetSheetName);
+
+    if (!sourceSheet) {
+      throw new Error(`Source sheet '${sourceSheetName}' not found.`);
+    } else if (!targetSheet) {
+      throw new Error(`Target sheet '${targetSheetName}' not found.`);
+    }
+
+    // const sourceRange = sourceSheet.getDataRange();
+    const sourceRange = sourceSheet.getRange("B:D");
+    const data = sourceRange.getValues();
+
+    // console.log(data); // debug
+
+    // update data closure
+    const updateData = employeeInfo => {
+      employeeInfo[0] = this.parseName(employeeInfo[0]);
+      employeeInfo[1] = this.parseName(employeeInfo[1]);
+      employeeInfo[2] = this.checkForUnknownSpecialDate(employeeInfo[2]);
+      employeeInfo.push(this.getStatus(employeeInfo[2]));
+      return employeeInfo;
+    }
+
+    for (let x = 0; x < data.length; x++) {
+      if (x === 0) {
+        data[x].push("Employee Status"); // header
+      } else {
+        data[x] = updateData(data[x]);
+      }
+    }
+
+    const rangeToClear = targetSheet.getRange("A:D");
+    rangeToClear.clearContent();
+
+    const targetRange = targetSheet.getRange(1, 1, data.length, data[0].length);
+    targetRange.setValues(data);
+
+    Logger.log(`Data synchronized successfully from ${sourceSheetName} to ${targetSheetName}.`);
+  }
+
+  // copies data to source from sheet
+  static syncDataToSource(sourceSheetName, targetSheetName) {
+    // copy functionality here
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sourceSheet = ss.getSheetByName(sourceSheetName);
+    const targetSheet = ss.getSheetByName(targetSheetName); // should be the source data sheet
+
+    if (!sourceSheet) {
+      throw new Error(`Source sheet '${sourceSheetName}' not found.`);
+    } else if (!targetSheet) {
+      throw new Error(`Target sheet '${targetSheetName}' not found.`);
+    }
+
+    const sourceRange = sourceSheet.getRange("A2:C");
+    const data = sourceRange.getValues();
+
+    const rangeToClear = targetSheet.getRange("B2:D");
+    rangeToClear.clearContent();
+
+    const targetRange = targetSheet.getRange(2, 2, data.length, data[0].length);
+    targetRange.setValues(data);
+
+    Logger.log(`Data was synchronized successfuly from ${sourceSheetName} to ${targetSheetName}.`);
+  }
 }
